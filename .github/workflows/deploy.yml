@@ -12,9 +12,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # Step 2: Copy website files to EC2
       - name: Copy Website to EC2
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -25,7 +27,8 @@ jobs:
           source: "index.html,styles.css"
           target: "/tmp/fruitz"
 
-      - name: Restart Nginx
+      # Step 3: Deploy website and reload Nginx
+      - name: Deploy Website and Reload Nginx
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.EC2_HOST }}
@@ -33,7 +36,19 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           port: 22
           script: |
+            set -e
+
+            echo "Creating website directory..."
             sudo mkdir -p /var/www/html
+
+            echo "Copying website files..."
             sudo cp /tmp/fruitz/index.html /var/www/html/
             sudo cp /tmp/fruitz/styles.css /var/www/html/
+
+            echo "Setting permissions..."
+            sudo chown -R www-data:www-data /var/www/html
+
+            echo "Reloading Nginx..."
             sudo systemctl reload nginx
+
+            echo "Deployment completed successfully!"
