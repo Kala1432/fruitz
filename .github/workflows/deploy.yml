@@ -25,7 +25,7 @@ jobs:
           source: "index.html,styles.css"
           target: "/tmp/fruitz/"
           timeout: 60s
-          command_timeout: 2m
+          debug: true
 
       - name: Deploy Website and Reload Nginx
         uses: appleboy/ssh-action@v1
@@ -48,7 +48,7 @@ jobs:
             sudo cp /tmp/fruitz/styles.css /var/www/html/
 
             echo "Setting permissions..."
-            sudo chown -R www-data:www-data /var/www/html
+            sudo chown www-data:www-data /var/www/html/index.html /var/www/html/styles.css
 
             echo "Testing Nginx..."
             sudo nginx -t
